@@ -1,0 +1,65 @@
+name: Atualizar e publicar a loja
+on:
+  schedule:
+    - cron: "37 * * * *"   # de hora em hora, depois da atualização do catálogo (:17)
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency: loja
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Copiar produtos do catálogo
+        run: python sync_catalogo.py
+      - name: Projeto e mudanças
+        id: st
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ]; then echo "::warning::Falta o segredo FIREBASE_SERVICE_ACCOUNT; a loja não será publicada."; echo "ok=false" >> "$GITHUB_OUTPUT"; else echo "ok=true" >> "$GITHUB_OUTPUT"; fi
+          echo "project=$(python -c 'import os,json;print(json.loads(os.environ.get("SA") or "{}").get("project_id",""))')" >> "$GITHUB_OUTPUT"
+          git add -A public
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Guardar mudanças
+        if: steps.st.outputs.changed == 'true'
+        run: |
+          git config user.name "loja-bot"
+          git config user.email "loja-bot@users.noreply.github.com"
+          git commit -m "Atualiza produtos (catálogo)"
+          git push
+      - name: Publicar o site no Firebase Hosting
+        if: steps.st.outputs.ok == 'true' && (steps.st.outputs.changed == 'true' || github.event_name != 'schedule')
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ steps.st.outputs.project }}
+          channelId: live
+
+  funcoes:
+    # Só roda depois que os segredos do Mercado Pago, Melhor Envio e do app forem criados
+    # e a variável do repositório FUNCOES_ATIVAS = sim (ver README).
+    if: github.event_name != 'schedule' && vars.FUNCOES_ATIVAS == 'sim'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci --prefix functions
+      - run: npm test --prefix functions
+      - name: Publicar funções e regras do banco
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          echo "$SA" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          PROJ=$(node -e 'console.log(require(process.env.GOOGLE_APPLICATION_CREDENTIALS).project_id)')
+          npx --yes firebase-tools@13 deploy --only functions,firestore:rules --project "$PROJ" --non-interactive --force
+          rm -f "$RUNNER_TEMP/sa.json"

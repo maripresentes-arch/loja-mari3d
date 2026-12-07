@@ -1,0 +1,41 @@
+{
+  "_leia": "Configurações da loja. Valores marcados como EXEMPLO precisam ser conferidos pela Mari antes de abrir a loja.",
+  "loja": "Mari Presentes",
+  "emailContato": "EXEMPLO@maripresentes.com.br",
+  "cepOrigem": "05520000",
+  "prazoProducao": "até 5 dias úteis",
+  "pedidoMinimo": 0,
+  "retirada": {
+    "ativo": true,
+    "nome": "Retirar na Vila Sônia (São Paulo)",
+    "detalhe": "Combinamos o dia e o horário pelo WhatsApp quando o pedido ficar pronto.",
+    "valor": 0
+  },
+  "motoboy": {
+    "ativo": true,
+    "nome": "Motoboy",
+    "detalhe": "Entrega no endereço, em São Paulo capital.",
+    "prazo": "1 dia útil após ficar pronto",
+    "faixas": [
+      { "nome": "Vila Sônia e região", "de": "05500000", "ate": "05599999", "valor": 15 },
+      { "nome": "Zona Oeste e Centro", "de": "01000000", "ate": "05499999", "valor": 25 },
+      { "nome": "Demais bairros da capital", "de": "08000000", "ate": "08499999", "valor": 35 }
+    ]
+  },
+  "freteFixo": {
+    "ativo": true,
+    "nome": "Frete fixo",
+    "regioes": [
+      { "nome": "Sudeste", "ufs": ["SP", "RJ", "MG", "ES"], "valor": 25, "prazo": "5 a 8 dias úteis" },
+      { "nome": "Sul", "ufs": ["PR", "SC", "RS"], "valor": 30, "prazo": "6 a 10 dias úteis" },
+      { "nome": "Centro-Oeste", "ufs": ["DF", "GO", "MT", "MS"], "valor": 35, "prazo": "7 a 12 dias úteis" },
+      { "nome": "Nordeste", "ufs": ["BA", "SE", "AL", "PE", "PB", "RN", "CE", "PI", "MA"], "valor": 40, "prazo": "8 a 14 dias úteis" },
+      { "nome": "Norte", "ufs": ["TO", "PA", "AP", "RR", "AM", "AC", "RO"], "valor": 45, "prazo": "10 a 18 dias úteis" }
+    ]
+  },
+  "correios": {
+    "ativo": true,
+    "servicos": "1,2",
+    "embalagem": { "alturaCm": 10, "larguraCm": 15, "comprimentoCm": 20, "pesoBaseKg": 0.1, "pesoPorItemKg": 0.08 }
+  }
+}

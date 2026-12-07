@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finalizar compra — Mari Presentes</title>
+<meta name="theme-color" content="#F47DB7">
+<meta name="robots" content="noindex">
+<link rel="icon" href="logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="loja.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/"><img src="logo.webp" alt="" width="76" height="56"><span class="nm"><b>Mari Presentes</b><span>Finalizar compra</span></span></a>
+  <div class="acts-top"><a class="btn pri" href="/#carrinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 5.3a1 1 0 0 1 0 1.4L9.4 12l5.3 5.3a1 1 0 0 1-1.4 1.4l-6-6a1 1 0 0 1 0-1.4l6-6a1 1 0 0 1 1.4 0Z"/></svg><span class="lb">Voltar à loja</span></a></div>
+</div></header>
+
+<main class="wrap pg">
+  <h1>Finalizar compra</h1>
+  <p class="sub1">Só faltam três passos. O pagamento é feito no ambiente seguro do Mercado Pago. 💖</p>
+
+  <div id="vazio" class="panel" hidden><div class="vazio"><p>Seu carrinho está vazio. 🛒</p><a class="btn pri" href="/">Ver produtos</a></div></div>
+
+  <form class="cols" id="form" novalidate hidden>
+    <div>
+      <section class="panel" aria-labelledby="h1">
+        <h2 id="h1"><span class="n">1</span>Seus dados</h2>
+        <div class="fld"><label class="lbl" for="nome">Nome completo</label><input id="nome" autocomplete="name" required maxlength="80"></div>
+        <div class="g2">
+          <div class="fld"><label class="lbl" for="tel">WhatsApp</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(11) 90000-0000" required></div>
+          <div class="fld"><label class="lbl" for="email">E-mail</label><input id="email" type="email" autocomplete="email" required maxlength="120"></div>
+        </div>
+        <p class="hint">Usamos seu WhatsApp e e-mail só para falar sobre este pedido.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="h2">
+        <h2 id="h2"><span class="n">2</span>Entrega</h2>
+        <div class="fld"><label class="lbl" for="cep">CEP</label>
+          <div class="cep"><input id="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" required><button class="btn pri" type="button" id="calc">Calcular</button></div>
+          <p class="hint"><a href="https://buscacepinter.correios.com.br/app/endereco/index.php" target="_blank" rel="noopener" style="color:var(--primary)">Não sei meu CEP</a></p>
+        </div>
+        <div id="freteMsg" aria-live="polite"></div>
+        <fieldset class="ent" id="opcoes" style="border:0;padding:0;margin:0" hidden><legend class="lbl">Como você quer receber?</legend><div class="ent" id="opLista"></div></fieldset>
+        <div id="end" hidden style="margin-top:16px">
+          <p class="note" id="cidade"></p>
+          <div class="fld" style="margin-top:14px"><label class="lbl" for="rua">Rua</label><input id="rua" autocomplete="address-line1" maxlength="120"></div>
+          <div class="g3">
+            <div class="fld"><label class="lbl" for="bairro">Bairro</label><input id="bairro" autocomplete="address-level3" maxlength="80"></div>
+            <div class="fld"><label class="lbl" for="num">Número</label><input id="num" inputmode="numeric" maxlength="12"></div>
+          </div>
+          <div class="fld"><label class="lbl" for="comp">Complemento <span style="font-weight:600;color:#87667A">(opcional)</span></label><input id="comp" autocomplete="address-line2" maxlength="60" placeholder="Apto, bloco…"></div>
+          <div class="fld"><label class="lbl" for="ref">Ponto de referência <span style="font-weight:600;color:#87667A">(opcional)</span></label><input id="ref" maxlength="120"></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="panel res" aria-labelledby="h3">
+        <h2 id="h3"><span class="n">3</span>Resumo e pagamento</h2>
+        <div id="itens"></div>
+        <div class="sum">
+          <div><span>Produtos</span><span id="sSub"></span></div>
+          <div><span>Entrega</span><span id="sFrete">—</span></div>
+          <div class="grand"><span>Total</span><span id="sTot"></span></div>
+        </div>
+        <p class="note" id="prazo" style="margin-top:14px"></p>
+        <div id="erro" aria-live="assertive"></div>
+        <button class="btn pri big" type="submit" id="pagar" style="margin-top:14px">Pagar com Pix ou cartão</button>
+        <p class="seg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a5 5 0 0 1 5 5v2h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h1V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v2h6V7a3 3 0 0 0-3-3Z"/></svg>Pagamento seguro pelo Mercado Pago</p>
+      </section>
+    </aside>
+  </form>
+</main>
+
+<script src="loja.js"></script>
+<script>
+(function(){
+  var L=window.LOJA,$=L.$,esc=L.esc,D,R,frete=null,endBase=null;
+  var form=$("#form"),SK="mari-checkout";
+
+  /* dados digitados ficam só nesta aba, para não se perderem ao recarregar */
+  var campos=["nome","tel","email","cep","rua","bairro","num","comp","ref"];
+  try{var s=JSON.parse(sessionStorage.getItem(SK)||"{}");campos.forEach(function(c){if(s[c])$("#"+c).value=s[c]})}catch(e){}
+  form.addEventListener("input",function(){var o={};campos.forEach(function(c){o[c]=$("#"+c).value});try{sessionStorage.setItem(SK,JSON.stringify(o))}catch(e){}});
+
+  $("#tel").addEventListener("input",function(){
+    var d=this.value.replace(/\D/g,"").slice(0,11);
+    this.value=d.length>6?"("+d.slice(0,2)+") "+d.slice(2,d.length-4)+"-"+d.slice(-4):d.length>2?"("+d.slice(0,2)+") "+d.slice(2):d;
+  });
+  $("#cep").addEventListener("input",function(){
+    var d=this.value.replace(/\D/g,"").slice(0,8);this.value=d.length>5?d.slice(0,5)+"-"+d.slice(5):d;
+    if(d.length===8&&d!==(endBase&&endBase.cep))calcular();
+  });
+  $("#calc").onclick=calcular;
+
+  L.catalogo().then(function(d){D=d;resumo();if($("#cep").value.replace(/\D/g,"").length===8)calcular()});
+  document.addEventListener("carrinho",function(){if(D){resumo();if(frete)calcular()}});
+
+  function itensApi(){return R.linhas.map(function(l){return{id:l.id,v:l.v,q:l.q,obs:l.obs}})}
+
+  function resumo(){
+    R=L.linhas(D);
+    var tem=R.linhas.length>0;
+    $("#vazio").hidden=tem;form.hidden=!tem;
+    if(!tem)return;
+    $("#itens").innerHTML=R.linhas.map(function(l){
+      return '<div class="it"><div class="th">'+(l.p.foto?'<img src="'+esc(l.p.foto)+'" alt="">':"")+'</div><div><b>'+l.q+"× "+esc(l.p.t)+"</b>"+
+        (l.variacao?'<div class="sub">Opção: '+esc(l.variacao)+"</div>":"")+(l.obs?'<div class="sub">Personalização: '+esc(l.obs)+"</div>":"")+
+        '<div class="sub" style="color:var(--primary);font-weight:700">'+L.brlc(l.sub)+"</div></div></div>";
+    }).join("");
+    $("#prazo").textContent="💝 Feito sob encomenda"+(D.config.prazoProducao?": produção em "+D.config.prazoProducao+" após o pagamento.":".");
+    totais();
+  }
+  function opEscolhida(){var r=form.querySelector("input[name=op]:checked");return r&&frete?frete.opcoes.find(function(o){return o.id===r.value}):null}
+  function totais(){
+    var op=opEscolhida();
+    $("#sSub").textContent=L.brlc(R.subtotal);
+    $("#sFrete").textContent=op?(op.valorCent?L.brlc(op.valorCent):"Grátis"):"—";
+    $("#sTot").textContent=L.brlc(R.subtotal+(op?op.valorCent:0));
+    $("#end").hidden=!(op&&op.endereco);
+  }
+
+  var seq=0;
+  function calcular(){
+    var cep=$("#cep").value.replace(/\D/g,"");
+    var box=$("#freteMsg");
+    if(cep.length!==8){box.innerHTML='<p class="msg err">Digite os 8 números do CEP.</p>';return}
+    if(!R||!R.linhas.length)return;
+    var eu=++seq,ant=opEscolhida();
+    box.innerHTML='<p class="msg warn">Calculando as opções de entrega…</p>';
+    $("#opcoes").hidden=true;frete=null;totais();
+    L.api("/frete",{cep:cep,itens:itensApi()}).then(function(r){
+      if(eu!==seq)return;
+      frete=r;box.innerHTML="";
+      endBase=r.endereco;
+      $("#cidade").textContent="📍 "+[r.endereco.cidade,r.endereco.uf].filter(Boolean).join(" - ")+" · CEP "+cep.slice(0,5)+"-"+cep.slice(5);
+      if(r.endereco.logradouro&&!$("#rua").value)$("#rua").value=r.endereco.logradouro;
+      if(r.endereco.bairro&&!$("#bairro").value)$("#bairro").value=r.endereco.bairro;
+      if(!r.opcoes.length){box.innerHTML='<p class="msg err">Ainda não entregamos neste CEP pela loja. Chame a gente no WhatsApp que a gente dá um jeito! 💖</p>';return}
+      $("#opLista").innerHTML=r.opcoes.map(function(o){
+        return '<label><input type="radio" name="op" value="'+esc(o.id)+'"'+(ant&&ant.id===o.id?" checked":"")+'><span class="tx"><b>'+esc(o.nome)+"</b><span>"+esc([o.detalhe,o.prazo].filter(Boolean).join(" · "))+'</span></span><span class="vl">'+(o.valorCent?L.brlc(o.valorCent):"Grátis")+"</span></label>";
+      }).join("");
+      $("#opcoes").hidden=false;totais();
+    }).catch(function(e){if(eu===seq)box.innerHTML='<p class="msg err">'+esc(e.message)+"</p>"});
+  }
+  $("#opLista").addEventListener("change",function(){totais();var op=opEscolhida();if(op&&op.endereco&&!$("#num").value)setTimeout(function(){$("#num").focus()},50)});
+
+  function falha(msg,campo){$("#erro").innerHTML='<p class="msg err">'+esc(msg)+"</p>";if(campo){campo.focus();campo.scrollIntoView({block:"center"})}}
+  form.addEventListener("submit",function(e){
+    e.preventDefault();$("#erro").innerHTML="";
+    var nome=$("#nome").value.trim(),tel=$("#tel").value.replace(/\D/g,""),email=$("#email").value.trim(),op=opEscolhida();
+    if(nome.split(/\s+/).length<2)return falha("Informe seu nome e sobrenome.",$("#nome"));
+    if(tel.length<10)return falha("Informe seu WhatsApp com DDD.",$("#tel"));
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))return falha("Informe um e-mail válido.",$("#email"));
+    if(!frete)return falha("Informe seu CEP para calcular a entrega.",$("#cep"));
+    if(!op)return falha("Escolha como você quer receber.",$("#opLista input"));
+    if(op.endereco){
+      if(!$("#rua").value.trim())return falha("Informe a rua.",$("#rua"));
+      if(!$("#bairro").value.trim())return falha("Informe o bairro.",$("#bairro"));
+      if(!$("#num").value.trim())return falha("Informe o número (ou escreva S/N).",$("#num"));
+    }
+    var b=$("#pagar");b.disabled=true;b.innerHTML='<span class="spin"></span>Indo para o pagamento…';
+    L.api("/pedido",{
+      origem:location.origin,itens:itensApi(),
+      cliente:{nome:nome,tel:tel,email:email},
+      entrega:{opcao:op.id,cep:$("#cep").value,logradouro:$("#rua").value,bairro:$("#bairro").value,numero:$("#num").value,complemento:$("#comp").value,referencia:$("#ref").value}
+    }).then(function(r){
+      L.guardarPedido({id:r.id,t:r.t,numero:r.numero,em:new Date().toISOString()});
+      L.gravar("mari-ultimo",{id:r.id,k:R.linhas.map(function(l){return l.k})});
+      location.href=r.pagarUrl;
+    }).catch(function(e){
+      b.disabled=false;b.textContent="Pagar com Pix ou cartão";falha(e.message);
+      if(/carrinho|disponível|opção/.test(e.message))L.catalogo().then(function(){resumo()});
+      if(/entrega/.test(e.message))calcular();
+    });
+  });
+})();
+</script>
+</body>
+</html>

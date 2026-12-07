@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meu pedido — Mari Presentes</title>
+<meta name="theme-color" content="#F47DB7">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="loja.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/"><img src="logo.webp" alt="" width="76" height="56"><span class="nm"><b>Mari Presentes</b><span>Acompanhar pedido</span></span></a>
+  <div class="acts-top"><a class="btn pri" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 5.3a1 1 0 0 1 0 1.4L9.4 12l5.3 5.3a1 1 0 0 1-1.4 1.4l-6-6a1 1 0 0 1 0-1.4l6-6a1 1 0 0 1 1.4 0Z"/></svg><span class="lb">Voltar à loja</span></a></div>
+</div></header>
+
+<main class="wrap pg" id="main" aria-live="polite">
+  <div class="panel"><p style="margin:0">Carregando seu pedido… 💖</p></div>
+</main>
+
+<script src="loja.js"></script>
+<script>
+(function(){
+  var L=window.LOJA,$=L.$,esc=L.esc,main=$("#main");
+  var qs=new URLSearchParams(location.search),id=qs.get("id"),t=qs.get("t"),pagId=qs.get("payment_id")||qs.get("collection_id");
+  var data=function(s){try{return new Date(s).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"})}catch(e){return""}};
+  L.catalogo().catch(function(){});
+
+  if(!id||!t){lista();return}
+  /* tira o pagamento da barra de endereço, mantendo só o link do pedido */
+  if(pagId)history.replaceState(null,"","/pedido?id="+encodeURIComponent(id)+"&t="+encodeURIComponent(t));
+
+  function lista(){
+    var l=L.meusPedidos();
+    main.innerHTML='<h1>Meus pedidos</h1><p class="sub1">Pedidos feitos neste aparelho.</p><div class="panel">'+(l.length?l.map(function(p){
+      return '<p style="margin:0 0 12px"><a class="btn ghost" style="width:100%;justify-content:space-between" href="/pedido?id='+encodeURIComponent(p.id)+"&t="+encodeURIComponent(p.t)+'"><span>Pedido #'+esc(p.numero)+"</span><span>"+data(p.em)+" ›</span></a></p>"}).join("")
+      :'<p style="margin:0 0 14px">Não encontramos pedidos feitos neste aparelho. Use o link que enviamos com o seu pedido ou chame a gente no WhatsApp.</p><a class="btn pri" id="waL" href="#">Chamar no WhatsApp</a>')+"</div>";
+    L.catalogo().then(function(){var w=$("#waL");if(w)w.href=L.wa("Olá! Quero saber sobre o meu pedido na loja online. 💖")});
+  }
+
+  var vezes=0,timer;
+  function carregar(){
+    var u="/pedido?id="+encodeURIComponent(id)+"&t="+encodeURIComponent(t)+(pagId&&vezes===0?"&payment_id="+encodeURIComponent(pagId):"");
+    L.api(u).then(function(p){
+      vezes++;mostrar(p);
+      var ult=L.ler("mari-ultimo",null);
+      if(ult&&ult.id===p.id&&(p.pagamento.status==="pago"||(pagId&&p.pagamento.status==="aguardando"))){
+        L.carrinho().forEach(function(x){if(ult.k.indexOf(x.k)>=0)L.remover(x.k)});L.gravar("mari-ultimo",null);
+      }
+      L.guardarPedido({id:p.id,t:t,numero:p.numero,em:p.criadoEm});
+      clearTimeout(timer);
+      if(p.pagamento.status==="aguardando"&&vezes<25)timer=setTimeout(carregar,8000);
+    }).catch(function(e){
+      if(vezes)return;
+      main.innerHTML='<div class="panel"><p class="msg err" style="margin:0 0 14px">'+esc(e.message)+'</p><a class="btn pri" href="/pedido">Ver meus pedidos</a></div>';
+    });
+  }
+  carregar();
+
+  var MET={pix:"Pix",credit_card:"Cartão de crédito",debit_card:"Cartão de débito",ticket:"Boleto",account_money:"Saldo Mercado Pago",bank_transfer:"Pix"};
+  function mostrar(p){
+    var pg=p.pagamento.status,pr=p.producao.status,ret=p.entrega.id==="retirada";
+    var st=pr==="cancelado"?["err","Pedido cancelado"]:
+      {pago:["ok","✓ Pagamento aprovado"],aguardando:["warn","Aguardando pagamento"],recusado:["err","Pagamento não aprovado"],cancelado:["err","Pagamento cancelado"],reembolsado:["err","Pagamento devolvido"]}[pg]||["warn",pg];
+    var passos=[["Pedido recebido",data(p.criadoEm)],["Pagamento aprovado",p.pagamento.metodo?MET[p.pagamento.metodo]||"":""],["Em produção","Seu presente está sendo feito com carinho"],
+      [ret?"Pronto para retirar":"Pronto para envio",ret?"Vamos combinar o dia pelo WhatsApp":""]];
+    if(!ret)passos.push([p.entrega.id==="motoboy"?"Saiu para entrega":"Enviado",p.entrega.rastreio?"Rastreio: "+p.entrega.rastreio:""]);
+    passos.push([ret?"Retirado":"Entregue",""]);
+    var nivel=pg!=="pago"?0:{novo:1,em_producao:2,pronto:3,enviado:ret?3:4,entregue:passos.length-1}[pr];
+    if(nivel==null)nivel=1;
+    var msg=pg==="pago"?(pr==="novo"?"Recebemos seu pagamento! Logo começamos a produção"+(p.prazoProducao?" (prazo: "+esc(p.prazoProducao)+")":"")+". 💖":"")
+      :pg==="aguardando"?"Se você pagou com Pix, a confirmação costuma chegar em poucos minutos. Esta página se atualiza sozinha."
+      :pg==="recusado"||pg==="cancelado"?"O pagamento não foi concluído. Você pode tentar de novo com outra forma de pagamento.":"";
+    var podePagar=(pg==="aguardando"||pg==="recusado"||pg==="cancelado")&&pr!=="cancelado";
+    var nome=p.cliente.nome?", "+esc(p.cliente.nome):"";
+    main.innerHTML=
+      '<h1>'+(pg==="pago"?"Obrigada"+nome+"! 🎉":"Pedido #"+p.numero)+'</h1><p class="sub1">'+(pg==="pago"?"Pedido #"+p.numero+" · ":"")+"Feito em "+data(p.criadoEm)+'. Guarde este link para acompanhar.</p>'+
+      '<div class="cols"><div><section class="panel"><h2>Situação</h2><p style="margin:0 0 14px"><span class="st '+st[0]+'">'+st[1]+"</span></p>"+
+      (msg?'<p class="note" style="margin:0 0 16px">'+msg+"</p>":"")+
+      (podePagar?'<div class="acts" style="margin-bottom:18px"><button class="btn pri" id="pagar" type="button">'+(pg==="aguardando"?"Pagar agora":"Tentar pagar de novo")+'</button></div><div id="erro"></div>':"")+
+      (pr!=="cancelado"?'<ol class="tl">'+passos.map(function(s,i){return'<li class="'+(i<=nivel?"on":"")+(i===nivel?" now":"")+'">'+esc(s[0])+(s[1]&&i<=nivel+1?"<small>"+esc(s[1])+"</small>":"")+"</li>"}).join("")+"</ol>":"")+
+      '</section><section class="panel"><h2>Entrega</h2><p style="margin:0"><b style="color:var(--ink)">'+esc(p.entrega.nome)+"</b>"+(p.entrega.prazo?"<br>"+esc(p.entrega.prazo):"")+
+      (p.entrega.endereco?"<br>"+esc([p.entrega.endereco.bairro,p.entrega.endereco.cidade+" - "+p.entrega.endereco.uf].filter(Boolean).join(", ")):"")+"</p></section></div>"+
+      '<aside class="side"><section class="panel res"><h2>Itens</h2>'+p.itens.map(function(i){
+        return '<div class="it"><div class="th">'+(i.foto?'<img src="'+esc(i.foto)+'" alt="">':"")+'</div><div><b>'+i.q+"× "+esc(i.t)+"</b>"+(i.variacao?'<div class="sub">Opção: '+esc(i.variacao)+"</div>":"")+(i.obs?'<div class="sub">Personalização: '+esc(i.obs)+"</div>":"")+
+          '<div class="sub" style="color:var(--primary);font-weight:700">'+L.brlc(i.subtotalCent)+"</div></div></div>"}).join("")+
+      '<div class="sum"><div><span>Produtos</span><span>'+L.brlc(p.subtotalCent)+'</span></div><div><span>Entrega</span><span>'+(p.freteCent?L.brlc(p.freteCent):"Grátis")+'</span></div><div class="grand"><span>Total</span><span>'+L.brlc(p.totalCent)+"</span></div></div>"+
+      '<a class="btn ghost" id="wa" href="#" style="width:100%;margin-top:16px">Falar sobre este pedido</a></section></aside></div>';
+    L.catalogo().then(function(){$("#wa").href=L.wa("Olá! Quero falar sobre o meu pedido #"+p.numero+" da loja online. 💖")});
+    var b=$("#pagar");
+    if(b)b.onclick=function(){
+      b.disabled=true;b.textContent="Abrindo o pagamento…";
+      L.api("/pedido/pagar",{id:id,t:t,origem:location.origin}).then(function(r){location.href=r.pagarUrl})
+        .catch(function(e){b.disabled=false;b.textContent="Tentar de novo";$("#erro").innerHTML='<p class="msg err">'+esc(e.message)+"</p>"});
+    };
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mari Presentes — Loja online</title>
+<meta name="description" content="Presentes personalizados feitos com carinho. Escolha, pague com Pix ou cartão e receba em casa ou retire em São Paulo.">
+<meta name="theme-color" content="#F47DB7">
+<link rel="icon" href="logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="loja.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/"><img src="logo.webp" alt="" width="76" height="56"><span class="nm"><b>Mari Presentes</b><span>Loja online</span></span></a>
+  <div class="acts-top">
+    <button class="btn pri" id="srchBtn" type="button" aria-label="Pesquisar produtos" aria-expanded="false" aria-controls="sbar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.06l4.24 4.24a1 1 0 0 1-1.41 1.41l-4.24-4.24A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg><span class="lb">Buscar</span></button>
+    <button class="btn pri" id="cartBtn" data-cart-btn type="button" aria-label="Carrinho"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4a1 1 0 0 1 1-1h1.6a1.5 1.5 0 0 1 1.46 1.14L7.4 5.5H20a1 1 0 0 1 .97 1.24l-1.6 6.4A2.5 2.5 0 0 1 16.94 15H9.06a2.5 2.5 0 0 1-2.43-1.9L4.82 5H4a1 1 0 0 1-1-1Zm6 17a1.75 1.75 0 1 1 0-3.5A1.75 1.75 0 0 1 9 21Zm8 0a1.75 1.75 0 1 1 0-3.5A1.75 1.75 0 0 1 17 21Z"/></svg><span class="lb">Carrinho</span><span class="badge" data-badge hidden>0</span></button>
+  </div>
+</div>
+<div class="sbar" id="sbar" hidden><div class="wrap">
+  <label class="vh" for="q">Pesquisar produtos</label>
+  <input id="q" type="search" placeholder="O que você procura?" autocomplete="off" enterkeyhint="search">
+  <button id="qx" type="button" aria-label="Fechar busca">×</button>
+</div></div></header>
+
+<main>
+  <div class="wrap hero">
+    <h1>Transformando presentes em memórias especiais!</h1>
+    <p>✨ Escolha seus presentes, pague com Pix ou cartão e receba em casa ou retire com a gente 🎁</p>
+    <ul class="perks"><li>💳 Pix ou cartão</li><li>🛵 Motoboy em SP</li><li>📦 Envio para todo o Brasil</li><li>💝 Feito com carinho, sob encomenda</li></ul>
+  </div>
+  <nav class="chips" aria-label="Categorias"><div class="in" id="chips"></div></nav>
+  <section class="cat" id="res" hidden aria-live="polite"><div class="wrap"><div class="hd"><div><h2 id="resT">Resultados</h2></div></div><div class="row grid" id="resG"></div></div></section>
+  <div id="cats"><div class="wrap empty">Carregando os produtos… 💖</div></div>
+</main>
+
+<footer><div class="wrap">
+  <p class="k">Mari Presentes</p>
+  <h2>Dúvidas?</h2>
+  <ul>
+    <li>💝 Transformando presentes em memórias especiais!</li>
+    <li>📦 Retirada na Vila Sônia - SP, motoboy na capital e envio para todo o Brasil</li>
+    <li>💬 Fale com a gente no WhatsApp <span id="telTxt"></span></li>
+  </ul>
+  <div class="acts"><a class="btn light" id="waFoot" href="#">Chamar no WhatsApp</a>
+  <a class="btn line" href="https://www.instagram.com/maripresentes3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm5 3.500a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9Zm0 2a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5Zm5.250-3.250a1.250 1.250 0 1 1 0 2.500 1.250 1.250 0 0 1 0-2.500Z"/></svg>Instagram</a></div>
+  <div class="lnks"><a href="/pedido">📦 Acompanhar meu pedido</a></div>
+  <p class="upd" id="upd"></p>
+</div></footer>
+
+<!-- produto -->
+<dialog class="dlg-prod" id="dProd" aria-labelledby="pT">
+  <button class="x" type="button" data-close aria-label="Fechar">×</button>
+  <div class="lay">
+    <div class="foto" id="pFoto"></div>
+    <div class="info">
+      <h2 id="pT"></h2>
+      <p class="desc" id="pD"></p>
+      <div id="pTam"></div>
+      <div id="pVars"></div>
+      <div><label class="lbl" for="pObs">Personalização <span style="font-weight:600;color:#87667A">(opcional)</span></label>
+        <textarea id="pObs" maxlength="300" rows="2" placeholder="Ex.: nome, frase, cor preferida…"></textarea>
+        <p class="hint">Se o produto tiver personalização, conte aqui como você quer.</p></div>
+      <div><span class="lbl" id="pQl">Quantidade</span>
+        <div class="qty" role="group" aria-labelledby="pQl"><button type="button" id="pMenos" aria-label="Diminuir">−</button><output id="pQ" aria-live="polite">1</output><button type="button" id="pMais" aria-label="Aumentar">+</button></div></div>
+      <p class="note" id="pPrazo"></p>
+      <div class="tot"><span class="pr" id="pTot"></span><button class="btn pri" id="pAdd" type="button">Adicionar ao carrinho</button></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- carrinho -->
+<dialog class="dlg-cart" id="dCart" aria-labelledby="cT">
+  <div class="hd"><h2 id="cT">Seu carrinho</h2><button class="x" type="button" data-close aria-label="Fechar carrinho">×</button></div>
+  <div class="lista" id="cLista"></div>
+  <div class="ft" id="cFt">
+    <div class="sum"><div><span>Subtotal</span><b id="cSub"></b></div></div>
+    <p class="hint" style="margin:0">Entrega calculada no próximo passo, pelo seu CEP.</p>
+    <a class="btn pri big" href="/checkout" id="cGo">Finalizar compra</a>
+    <button class="btn ghost" type="button" data-close>Continuar comprando</button>
+  </div>
+</dialog>
+
+<script src="loja.js"></script>
+<script>
+(function(){
+  var L=window.LOJA,$=L.$,esc=L.esc,brl=L.brl,D,atual={p:null,v:null,q:1};
+
+  L.catalogo().then(function(d){D=d;montar()}).catch(function(){
+    $("#cats").innerHTML='<div class="wrap empty">Não conseguimos carregar os produtos agora. Recarregue a página em instantes. 💖</div>';
+  });
+
+  function card(p,eager){
+    var ph=p.foto
+      ?'<button class="ph" type="button" data-prod="'+esc(p.id)+'" aria-label="Ver detalhes: '+esc(p.t)+'"><img src="'+esc(p.foto)+'" alt="" loading="'+(eager?"eager":"lazy")+'" decoding="async"></button>'
+      :'<button class="ph none" type="button" data-prod="'+esc(p.id)+'" aria-label="Ver detalhes: '+esc(p.t)+'"><img src="logo.webp" alt="" loading="lazy"></button>';
+    var acao=L.vendavel(p)
+      ?'<button class="btn pri sm add" type="button" data-prod="'+esc(p.id)+'">'+(p.vars&&p.vars.length?"Escolher opção":"Adicionar")+'</button>'
+      :'<a class="wa-cta" href="'+esc(L.wa("Olá! Vi a loja da Mari Presentes e quero saber sobre: "+p.t+(p.cod?" ("+p.cod+")":"")))+'">Consultar no WhatsApp</a>';
+    return '<article class="card">'+ph+'<div class="bd"><h3><button type="button" data-prod="'+esc(p.id)+'">'+esc(p.t)+'</button></h3>'+(p.d?"<p>"+esc(p.d)+"</p>":"")+
+      '<div class="meta"><span class="pr">'+(p.de?"<small>a partir de</small>":"")+(Number(p.preco)>0?brl(p.preco):"Sob consulta")+"</span>"+(p.tam?'<span class="tam">'+esc(p.tam)+"</span>":"")+"</div>"+acao+"</div></article>";
+  }
+
+  function montar(){
+    $("#waFoot").href=L.wa("Olá! Vim pela loja online da Mari Presentes. 💖");
+    $("#telTxt").textContent=L.telTxt;
+    $("#upd").textContent="Produtos e preços atualizados em "+D.atualizado+".";
+    var chips="",html="";
+    D.cats.forEach(function(c,i){
+      var dest=c.id===D.destaque,id="cat-"+i;
+      chips+='<a class="chip'+(dest?" fix":"")+'" href="#'+id+'" data-go="'+id+'">'+(dest?"📌 ":"")+esc(c.t)+"</a>";
+      html+='<section class="cat'+(dest?" dest":"")+'" id="'+id+'"><div class="wrap"><div class="hd"><div>'+(dest?'<span class="tag">🔥 Em alta</span>':"")+
+        "<h2>"+esc(c.t)+(c.e?" "+esc(c.e):"")+"</h2>"+(c.d?'<p class="lead">'+esc(c.d)+"</p>":"")+"</div>"+
+        (c.prods.length>2?'<button class="all" type="button" data-n="'+c.prods.length+'" aria-expanded="false">Ver todos ('+c.prods.length+")</button>":"")+
+        '</div><div class="row">'+c.prods.map(function(p,j){return card(p,i===0&&j<3)}).join("")+"</div></div></section>";
+    });
+    $("#chips").innerHTML=chips;$("#cats").innerHTML=html;
+    var m=location.hash.match(/^#p=(.+)$/);if(m&&D.idx[decodeURIComponent(m[1])])abrir(decodeURIComponent(m[1]));
+    if(location.hash==="#carrinho")abrirCarrinho();
+  }
+
+  /* ---------- produto ---------- */
+  var dP=$("#dProd");
+  function abrir(id){
+    var p=D.idx[id];if(!p)return;
+    atual={p:p,v:null,q:1};
+    $("#pFoto").innerHTML='<img src="'+esc(p.foto||"logo.webp")+'" alt="'+esc(p.t)+'"'+(p.foto?"":' style="object-fit:contain;padding:22%;opacity:.5"')+'>';
+    $("#pT").textContent=p.t;$("#pD").textContent=p.d||"";
+    $("#pTam").innerHTML=p.tam?'<span class="tam">Tamanho: '+esc(p.tam)+"</span>":"";
+    var tem=p.vars&&p.vars.length;
+    $("#pVars").innerHTML=tem?'<span class="lbl" id="vl">Escolha uma opção</span><div class="opts" role="group" aria-labelledby="vl">'+p.vars.map(function(v,i){
+      return Number(v.p)>0?'<button class="opt" type="button" aria-pressed="false" data-v="'+i+'">'+esc(v.n)+"<small>"+brl(v.p)+"</small></button>":""}).join("")+"</div>":"";
+    $("#pObs").value="";
+    $("#pPrazo").textContent="💝 Feito sob encomenda"+(D.config.prazoProducao?": produção em "+D.config.prazoProducao+".":".");
+    var ok=L.vendavel(p);
+    $("#pAdd").hidden=!ok;
+    if(!ok){$("#pTot").innerHTML='<a class="btn pri" href="'+esc(L.wa("Olá! Quero saber sobre: "+p.t+(p.cod?" ("+p.cod+")":"")))+'">Consultar no WhatsApp</a>'}
+    if(tem&&p.vars.filter(function(v){return Number(v.p)>0}).length===1)atual.v=p.vars.findIndex(function(v){return Number(v.p)>0});
+    total();
+    if(location.hash!=="#p="+encodeURIComponent(id))history.replaceState(null,"","#p="+encodeURIComponent(id));
+    if(!dP.open)dP.showModal();
+  }
+  function total(){
+    var p=atual.p,tem=p.vars&&p.vars.length;
+    document.querySelectorAll("#pVars .opt").forEach(function(b){b.setAttribute("aria-pressed",String(Number(b.dataset.v)===atual.v))});
+    $("#pQ").textContent=atual.q;
+    if(!L.vendavel(p))return;
+    if(tem&&atual.v==null){$("#pTot").innerHTML='<small style="font:600 14px var(--f-body);color:var(--card-text)">Escolha uma opção acima</small>';$("#pAdd").disabled=true;return}
+    $("#pAdd").disabled=false;
+    $("#pTot").textContent=brl(L.precoDe(p,atual.v)*atual.q);
+  }
+  $("#pMenos").onclick=function(){if(atual.q>1){atual.q--;total()}};
+  $("#pMais").onclick=function(){if(atual.q<99){atual.q++;total()}};
+  $("#pVars").addEventListener("click",function(e){var b=e.target.closest(".opt");if(b){atual.v=Number(b.dataset.v);total()}});
+  $("#pAdd").onclick=function(){
+    L.adicionar(atual.p.id,atual.p.vars&&atual.p.vars.length?atual.v:null,atual.q,$("#pObs").value.trim().slice(0,300));
+    dP.close();L.toast("Adicionado ao carrinho! 🎁","Ver carrinho",abrirCarrinho);
+  };
+  dP.addEventListener("close",function(){if(/^#p=/.test(location.hash))history.replaceState(null,"",location.pathname)});
+
+  /* ---------- carrinho ---------- */
+  var dC=$("#dCart");
+  function abrirCarrinho(){desenharCarrinho();if(!dC.open)dC.showModal()}
+  function desenharCarrinho(){
+    if(!D)return;
+    var r=L.linhas(D);
+    if(r.removidos)L.toast("Alguns itens saíram do catálogo e foram retirados do carrinho.");
+    $("#cFt").hidden=!r.linhas.length;
+    $("#cLista").innerHTML=r.linhas.length?r.linhas.map(function(l){
+      return '<div class="it"><div class="th">'+(l.p.foto?'<img src="'+esc(l.p.foto)+'" alt="">':"")+'</div><div><b>'+esc(l.p.t)+"</b>"+
+        (l.variacao?'<div class="sub">Opção: '+esc(l.variacao)+"</div>":"")+(l.obs?'<div class="sub">Personalização: '+esc(l.obs)+"</div>":"")+
+        '<div class="ln"><div class="qty" role="group" aria-label="Quantidade de '+esc(l.p.t)+'"><button type="button" data-k="'+esc(l.k)+'" data-d="-1" aria-label="Diminuir">−</button><span>'+l.q+'</span><button type="button" data-k="'+esc(l.k)+'" data-d="1" aria-label="Aumentar">+</button></div>'+
+        '<span class="vl">'+L.brlc(l.sub)+'</span></div><button class="rm" type="button" data-rm="'+esc(l.k)+'">Remover</button></div></div>';
+    }).join(""):'<div class="vazio"><p>Seu carrinho está vazio. 🛒</p><button class="btn pri" type="button" data-close>Ver produtos</button></div>';
+    $("#cSub").textContent=L.brlc(r.subtotal);
+  }
+  $("#cartBtn").onclick=abrirCarrinho;
+  $("#cLista").addEventListener("click",function(e){
+    var b=e.target.closest("[data-d]"),rm=e.target.closest("[data-rm]");
+    if(b){var it=L.carrinho().find(function(x){return x.k===b.dataset.k});if(it){if(it.q+Number(b.dataset.d)<1)L.remover(it.k);else L.mudarQtd(it.k,it.q+Number(b.dataset.d))}}
+    if(rm)L.remover(rm.dataset.rm);
+  });
+  document.addEventListener("carrinho",function(){if(dC.open)desenharCarrinho()});
+
+  /* fechar janelas: botão, clique fora */
+  [dP,dC].forEach(function(d){d.addEventListener("click",function(e){if(e.target===d||e.target.closest("[data-close]"))d.close()})});
+
+  /* ---------- navegação, busca, abrir produto ---------- */
+  var go=function(id){
+    var s=document.getElementById(id);if(!s)return;
+    var off=$(".chips").offsetHeight+6,y=s.getBoundingClientRect().top+window.pageYOffset-off;
+    window.scrollTo(0,y);
+  };
+  document.addEventListener("click",function(e){
+    var g=e.target.closest("[data-go]"),a=e.target.closest(".all"),pr=e.target.closest("[data-prod]");
+    if(g){e.preventDefault();go(g.dataset.go)}
+    else if(a){var r=a.closest(".cat").querySelector(".row"),on=r.classList.toggle("grid");a.setAttribute("aria-expanded",on);a.textContent=on?"Ver em carrossel":"Ver todos ("+a.dataset.n+")"}
+    else if(pr&&D)abrir(pr.dataset.prod);
+  });
+  var sb=$("#sbar"),q=$("#q"),sBtn=$("#srchBtn"),todos=null;
+  function buscar(){
+    if(!D)return;
+    if(!todos){todos=[];D.cats.forEach(function(c){c.prods.forEach(function(p){todos.push({p:p,h:L.norm([p.t,p.d,c.t,p.cod,(p.vars||[]).map(function(v){return v.n}).join(" ")].join(" "))})})})}
+    var ws=L.norm(q.value).trim().split(/\s+/).filter(Boolean),on=ws.length>0;
+    $(".hero").hidden=on;$(".chips").hidden=on;$("#cats").hidden=on;$("#res").hidden=!on;
+    if(!on)return;
+    var r=todos.filter(function(o){return ws.every(function(w){return o.h.indexOf(w)>=0})});
+    $("#resT").textContent=r.length?(r.length==1?"1 produto encontrado":r.length+" produtos encontrados"):"Nenhum produto encontrado";
+    $("#resG").innerHTML=r.length?r.map(function(o){return card(o.p,false)}).join(""):'<p class="empty">Tente outra palavra ou chame a gente no WhatsApp. 💖</p>';
+  }
+  function fecharBusca(){q.value="";buscar();sb.hidden=true;sBtn.setAttribute("aria-expanded","false");sBtn.focus()}
+  sBtn.onclick=function(){if(sb.hidden){sb.hidden=false;sBtn.setAttribute("aria-expanded","true");q.focus()}else fecharBusca()};
+  q.addEventListener("input",buscar);
+  q.addEventListener("keydown",function(e){if(e.key=="Escape")fecharBusca();else if(e.key=="Enter"){e.preventDefault();q.blur()}});
+  $("#qx").onclick=fecharBusca;
+})();
+</script>
+</body>
+</html>
