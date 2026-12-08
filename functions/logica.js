@@ -112,18 +112,47 @@ function validarEndereco(e, viacep) {
   };
 }
 
-// Status do pagamento do Mercado Pago -> status do pedido
-function statusPagamento(mp) {
-  switch (mp) {
-    case "approved": return "pago";
-    case "authorized": case "pending": case "in_process": case "in_mediation": return "aguardando";
-    case "rejected": return "recusado";
-    case "cancelled": return "cancelado";
-    case "refunded": case "charged_back": return "reembolsado";
-    default: return null;
+// Order do Mercado Pago (API de Orders) -> status do pagamento do pedido.
+// Só conta como pago quando a order foi processada e o valor pago cobre o total.
+function statusOrder(o, totalCent) {
+  const st = String((o && o.status) || "");
+  const det = String((o && o.status_detail) || "");
+  if (st === "processed") {
+    const pago = Math.round(Number(o.total_paid_amount != null ? o.total_paid_amount : o.total_amount) * 100);
+    return pago >= totalCent ? "pago" : "aguardando";
   }
+  if (["created", "processing", "action_required", "in_process", "pending"].includes(st)) return "aguardando";
+  if (st === "failed" || det === "rejected") return "recusado";
+  if (st === "canceled" || st === "cancelled" || st === "expired") return "cancelado";
+  if (st === "refunded" || st === "charged_back" || det === "refunded" || det === "partially_refunded") return "reembolsado";
+  return null;
+}
+
+// Forma de pagamento usada, quando a order informa
+function metodoOrder(o) {
+  const p = o && o.transactions && Array.isArray(o.transactions.payments) ? o.transactions.payments.find((x) => x && x.status === "processed") || o.transactions.payments[0] : null;
+  const m = p && p.payment_method ? p.payment_method : {};
+  return String(m.type || m.id || "");
+}
+
+// Corpo da criação da order de Checkout Pro
+function corpoOrder(id, p, volta) {
+  const v = (c) => (c / 100).toFixed(2);
+  const items = p.itens.map((i) => ({ title: (i.t + (i.variacao ? ` – ${i.variacao}` : "")).slice(0, 250), unit_price: v(i.unitCent), quantity: i.q }));
+  if (p.freteCent > 0) items.push({ title: `Entrega: ${p.entrega.nome}`.slice(0, 250), unit_price: v(p.freteCent), quantity: 1 });
+  const [nome, ...resto] = p.cliente.nome.split(" ");
+  return {
+    type: "online",
+    processing_mode: "manual",
+    total_amount: v(p.totalCent),
+    external_reference: id,
+    description: `Pedido #${p.numero} - Mari Presentes`,
+    payer: { email: p.cliente.email, first_name: nome, last_name: resto.join(" ") },
+    items,
+    config: { online: { success_url: volta, pending_url: volta, failure_url: volta, auto_return: "approved" } },
+  };
 }
 
 function erro(msg, status = 400) { const e = new Error(msg); e.status = status; e.publico = true; return e; }
 
-module.exports = { centavos, soDigitos, texto, indexar, vendavel, montarItens, subtotalCent, qtdTotal, opcoesEntrega, pacote, lerCotacaoMelhorEnvio, validarCliente, validarEndereco, statusPagamento, erro };
+module.exports = { centavos, soDigitos, texto, indexar, vendavel, montarItens, subtotalCent, qtdTotal, opcoesEntrega, pacote, lerCotacaoMelhorEnvio, validarCliente, validarEndereco, statusOrder, metodoOrder, corpoOrder, erro };

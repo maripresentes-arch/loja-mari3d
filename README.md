@@ -1,6 +1,6 @@
 # Loja online Mari Presentes
 
-Loja para os clientes comprarem os produtos do catálogo: vitrine → produto → carrinho → checkout (dados, CEP e entrega) → pagamento no Mercado Pago (Pix ou cartão) → acompanhamento do pedido.
+Loja para os clientes comprarem os produtos do catálogo: vitrine → produto → carrinho → checkout (dados, CEP e entrega) → pagamento no Mercado Pago (Checkout Pro pela API de Orders: Pix ou cartão) → acompanhamento do pedido.
 
 Projeto separado do catálogo (`catalogo-mari3d`). A loja **lê** o catálogo publicado em `https://mari-presentes-63547.web.app` (produtos, preços, fotos e categorias) de hora em hora; não muda nada nele.
 
@@ -30,7 +30,8 @@ O preço cobrado **sempre** vem do catálogo, conferido no servidor. O carrinho 
    - `MELHOR_ENVIO_TOKEN` — token do Melhor Envio (escreva `nenhum` para desligar a cotação dos Correios)
    - `APP_KEY` — uma senha longa inventada por você, usada pelo app de gestão de pedidos
 3. No GitHub: Settings → Secrets and variables → Actions → aba *Variables* → `FUNCOES_ATIVAS` = `sim`. Depois, Actions → *Atualizar e publicar a loja* → *Run workflow*.
-4. Conferir e ajustar `public/config.json` (valores marcados como EXEMPLO).
+4. **Aviso de pagamento (webhook) no Mercado Pago**: no painel da aplicação → *Webhooks* → *Configurar notificações*, nos modos Teste e Produção, URL `https://ID-DO-PROJETO.web.app/api/mp/webhook` e evento **Order (Mercado Pago)**. Mesmo sem o aviso, a página do pedido confere o pagamento direto no Mercado Pago enquanto o cliente espera.
+5. Conferir e ajustar `public/config.json` (valores marcados como EXEMPLO).
 
 ## API
 
@@ -38,7 +39,7 @@ O preço cobrado **sempre** vem do catálogo, conferido no servidor. O carrinho 
 - `POST /api/pedido` `{itens, cliente, entrega, origem}` → `{id, t, numero, pagarUrl}`
 - `GET /api/pedido?id=&t=` → situação do pedido para o cliente
 - `POST /api/pedido/pagar` `{id, t}` → novo link de pagamento
-- `POST /api/mp/webhook` → aviso do Mercado Pago
+- `POST /api/mp/webhook` → aviso do Mercado Pago (evento Order; a order é sempre relida em `GET /v1/orders/{id}`)
 - App de gestão (cabeçalho `X-App-Key`):
   - `GET /api/app/pedidos?desde=ISO` → pedidos pagos alterados desde a data
   - `POST /api/app/pedidos/{id}` `{importado, producao, rastreio}` → produção: `novo`, `em_producao`, `pronto`, `enviado`, `entregue`, `cancelado`

@@ -26,12 +26,12 @@
 <script>
 (function(){
   var L=window.LOJA,$=L.$,esc=L.esc,main=$("#main");
-  var qs=new URLSearchParams(location.search),id=qs.get("id"),t=qs.get("t"),pagId=qs.get("payment_id")||qs.get("collection_id");
+  var qs=new URLSearchParams(location.search),id=qs.get("id"),t=qs.get("t"),pagId=Array.from(qs.keys()).some(function(k){return k!=="id"&&k!=="t"});
   var data=function(s){try{return new Date(s).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"})}catch(e){return""}};
   L.catalogo().catch(function(){});
 
   if(!id||!t){lista();return}
-  /* tira o pagamento da barra de endereço, mantendo só o link do pedido */
+  /* voltou do Mercado Pago: tira os dados extras da barra de endereço, mantendo só o link do pedido */
   if(pagId)history.replaceState(null,"","/pedido?id="+encodeURIComponent(id)+"&t="+encodeURIComponent(t));
 
   function lista(){
@@ -44,7 +44,7 @@
 
   var vezes=0,timer;
   function carregar(){
-    var u="/pedido?id="+encodeURIComponent(id)+"&t="+encodeURIComponent(t)+(pagId&&vezes===0?"&payment_id="+encodeURIComponent(pagId):"");
+    var u="/pedido?id="+encodeURIComponent(id)+"&t="+encodeURIComponent(t);
     L.api(u).then(function(p){
       vezes++;mostrar(p);
       var ult=L.ler("mari-ultimo",null);
@@ -53,7 +53,7 @@
       }
       L.guardarPedido({id:p.id,t:t,numero:p.numero,em:p.criadoEm});
       clearTimeout(timer);
-      if(p.pagamento.status==="aguardando"&&vezes<25)timer=setTimeout(carregar,8000);
+      if(p.pagamento.status==="aguardando"&&vezes<20)timer=setTimeout(carregar,10000);
     }).catch(function(e){
       if(vezes)return;
       main.innerHTML='<div class="panel"><p class="msg err" style="margin:0 0 14px">'+esc(e.message)+'</p><a class="btn pri" href="/pedido">Ver meus pedidos</a></div>';
@@ -61,7 +61,7 @@
   }
   carregar();
 
-  var MET={pix:"Pix",credit_card:"Cartão de crédito",debit_card:"Cartão de débito",ticket:"Boleto",account_money:"Saldo Mercado Pago",bank_transfer:"Pix"};
+  var MET={pix:"Pix",bank_transfer:"Pix",credit_card:"Cartão de crédito",debit_card:"Cartão de débito",ticket:"Boleto",account_money:"Saldo Mercado Pago"};
   function mostrar(p){
     var pg=p.pagamento.status,pr=p.producao.status,ret=p.entrega.id==="retirada";
     var st=pr==="cancelado"?["err","Pedido cancelado"]:

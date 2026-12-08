@@ -64,26 +64,16 @@ async function mp(caminho, opcoes = {}) {
   return j;
 }
 
+// Checkout Pro pela API de Orders: cria a order e devolve o link de pagamento (checkout_url).
 async function criarPagamento(id, p, origem) {
   const volta = `${origem}/pedido?id=${id}&t=${p.token}`;
-  const items = p.itens.map((i) => ({ id: i.id, title: (i.t + (i.variacao ? ` – ${i.variacao}` : "")).slice(0, 250), quantity: i.q, unit_price: i.unitCent / 100, currency_id: "BRL" }));
-  if (p.freteCent > 0) items.push({ id: "entrega", title: `Entrega: ${p.entrega.nome}`.slice(0, 250), quantity: 1, unit_price: p.freteCent / 100, currency_id: "BRL" });
-  const [nome, ...resto] = p.cliente.nome.split(" ");
-  const pref = await mp("/checkout/preferences", {
+  const o = await mp("/v1/orders", {
     method: "POST",
     headers: { "X-Idempotency-Key": crypto.randomUUID() },
-    body: JSON.stringify({
-      items,
-      payer: { name: nome, surname: resto.join(" "), email: p.cliente.email },
-      external_reference: id,
-      notification_url: `${SITE}/api/mp/webhook`,
-      back_urls: { success: volta, pending: volta, failure: volta },
-      auto_return: "approved",
-      statement_descriptor: "MARIPRESENTES",
-      metadata: { pedido: p.numero },
-    }),
+    body: JSON.stringify(L.corpoOrder(id, p, volta)),
   });
-  return { preferencia: pref.id, link: pref.init_point };
+  if (!o.checkout_url) { logger.error("Order sem checkout_url", o); throw L.erro("O Mercado Pago não respondeu agora. Tente de novo em instantes.", 502); }
+  return { mpOrder: String(o.id), link: o.checkout_url };
 }
 
 // ---------- pedidos ----------
@@ -113,21 +103,26 @@ async function proximoNumero() {
   });
 }
 
-// Confere um pagamento no Mercado Pago e atualiza o pedido. Nunca rebaixa um pedido pago, exceto por reembolso do mesmo pagamento.
-async function aplicarPagamento(pagamentoId) {
-  const pg = await mp(`/v1/payments/${encodeURIComponent(pagamentoId)}`);
-  const id = String(pg.external_reference || "");
-  const novo = L.statusPagamento(pg.status);
-  if (!id || !novo) return null;
+// Lê a order no Mercado Pago e atualiza o pedido. Nunca rebaixa um pedido pago, exceto por reembolso da mesma order.
+// `esperado`: id do nosso pedido, quando conhecido (volta do cliente), para não aceitar order de outro pedido.
+async function aplicarPagamento(orderId, esperado) {
+  if (!/^[A-Za-z0-9_-]{5,64}$/.test(String(orderId || ""))) return null;
+  const o = await mp(`/v1/orders/${encodeURIComponent(orderId)}`);
+  const id = String(o.external_reference || "");
+  if (!id || (esperado && id !== esperado) || !/^[A-Za-z0-9]{10,40}$/.test(id)) return null;
   const ref = db.collection("pedidos").doc(id);
   await db.runTransaction(async (t) => {
     const s = await t.get(ref);
     if (!s.exists) return;
     const p = s.data(), atual = p.pagamento.status;
-    if (novo === "pago" && Math.round(Number(pg.transaction_amount) * 100) < p.totalCent) { logger.error("Valor pago menor que o total", id, pg.id); return; }
-    if (atual === "pago" && !(novo === "reembolsado" && String(p.pagamento.mpPagamento) === String(pg.id))) return;
+    if (String(o.currency || "BRL") !== "BRL") { logger.error("Order em outra moeda", id, o.id); return; }
+    const novo = L.statusOrder(o, p.totalCent);
+    if (!novo) return;
+    if (atual === "pago" && !(novo === "reembolsado" && String(p.pagamento.mpOrder) === String(o.id))) return;
     if (atual === "reembolsado") return;
-    const upd = { "pagamento.status": novo, "pagamento.mpPagamento": String(pg.id), "pagamento.metodo": pg.payment_type_id || "", "pagamento.atualizadoEm": agora(), atualizadoEm: agora() };
+    // uma order antiga (tentativa abandonada) não muda o status de uma tentativa mais nova, a não ser para "pago"
+    if (novo !== "pago" && p.pagamento.mpOrder && String(p.pagamento.mpOrder) !== String(o.id)) return;
+    const upd = { "pagamento.status": novo, "pagamento.mpOrder": String(o.id), "pagamento.metodo": L.metodoOrder(o), "pagamento.atualizadoEm": agora(), atualizadoEm: agora() };
     if (novo === "pago" && atual !== "pago") { upd["pagamento.pagoEm"] = agora(); upd["producao.historico"] = admin.firestore.FieldValue.arrayUnion({ status: "novo", em: agora() }); }
     t.update(ref, upd);
   });
@@ -171,7 +166,7 @@ async function rotaCriarPedido(req) {
   };
   await ref.set(pedido);
   const pg = await criarPagamento(ref.id, pedido, origem);
-  await ref.update({ "pagamento.preferencia": pg.preferencia, "pagamento.link": pg.link });
+  await ref.update({ "pagamento.mpOrder": pg.mpOrder, "pagamento.link": pg.link });
   return { id: ref.id, t: pedido.token, numero, pagarUrl: pg.link };
 }
 
@@ -183,11 +178,18 @@ async function lerPedidoPublico(id, t) {
 }
 
 async function rotaVerPedido(req) {
-  const { id, t, payment_id: pagId } = req.query;
+  const { id, t } = req.query;
   let s = await lerPedidoPublico(id, t);
-  // Volta do Mercado Pago: confere o pagamento na hora, sem esperar o aviso automático.
-  if (pagId && /^\d+$/.test(String(pagId)) && s.data().pagamento.status !== "pago") {
-    try { await aplicarPagamento(pagId); s = await s.ref.get(); } catch (e) { logger.warn("Conferência na volta falhou", e); }
+  // Enquanto aguarda o pagamento, confere a order direto no Mercado Pago (no máximo a cada 15 s),
+  // sem depender só do aviso automático.
+  const pg = s.data().pagamento;
+  const ultima = Date.parse(pg.verificadoEm || 0) || 0;
+  if (pg.status === "aguardando" && pg.mpOrder && Date.now() - ultima > 15000) {
+    try {
+      await s.ref.update({ "pagamento.verificadoEm": agora() });
+      await aplicarPagamento(pg.mpOrder, s.id);
+      s = await s.ref.get();
+    } catch (e) { logger.warn("Conferência da order falhou", e); }
   }
   return vistaPublica(s.id, s.data());
 }
@@ -199,14 +201,15 @@ async function rotaPagarDeNovo(req) {
   if (p.pagamento.status === "pago") throw L.erro("Este pedido já está pago.", 409);
   if (p.pagamento.status === "reembolsado" || p.producao.status === "cancelado") throw L.erro("Este pedido foi cancelado.", 409);
   const pg = await criarPagamento(s.id, p, ORIGENS.has(b.origem) ? b.origem : SITE);
-  await s.ref.update({ "pagamento.preferencia": pg.preferencia, "pagamento.link": pg.link, "pagamento.status": "aguardando", atualizadoEm: agora() });
+  await s.ref.update({ "pagamento.mpOrder": pg.mpOrder, "pagamento.link": pg.link, "pagamento.status": "aguardando", atualizadoEm: agora() });
   return { pagarUrl: pg.link };
 }
 
 async function rotaWebhook(req) {
+  // Aviso do Mercado Pago (evento "Order"): ?data.id=ORD...&type=order. A order é sempre lida de novo na API.
   const tipo = req.query.type || req.query.topic || (req.body && req.body.type);
-  const pid = req.query["data.id"] || (req.body && req.body.data && req.body.data.id) || (tipo === "payment" ? req.query.id : null);
-  if (tipo === "payment" && pid) await aplicarPagamento(pid);
+  const oid = req.query["data.id"] || (req.body && req.body.data && req.body.data.id);
+  if (tipo === "order" && oid) await aplicarPagamento(String(oid));
   return { ok: true };
 }
 

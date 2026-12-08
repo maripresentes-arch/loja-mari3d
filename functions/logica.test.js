@@ -43,8 +43,24 @@ test("cliente", () => {
   assert.throws(() => L.validarCliente({ nome: "Ana", email: "a@x.com", tel: "11912345678" }), /sobrenome/);
 });
 
-test("status do Mercado Pago", () => {
-  assert.strictEqual(L.statusPagamento("approved"), "pago");
-  assert.strictEqual(L.statusPagamento("in_process"), "aguardando");
-  assert.strictEqual(L.statusPagamento("refunded"), "reembolsado");
+test("status da order do Mercado Pago", () => {
+  assert.strictEqual(L.statusOrder({ status: "processed", status_detail: "accredited", total_paid_amount: "95.00" }, 9500), "pago");
+  assert.strictEqual(L.statusOrder({ status: "processed", total_paid_amount: "50.00" }, 9500), "aguardando");
+  assert.strictEqual(L.statusOrder({ status: "action_required" }, 9500), "aguardando");
+  assert.strictEqual(L.statusOrder({ status: "failed" }, 9500), "recusado");
+  assert.strictEqual(L.statusOrder({ status: "expired" }, 9500), "cancelado");
+  assert.strictEqual(L.statusOrder({ status: "refunded" }, 9500), "reembolsado");
+  assert.strictEqual(L.metodoOrder({ transactions: { payments: [{ status: "processed", payment_method: { id: "pix", type: "bank_transfer" } }] } }), "bank_transfer");
+});
+
+test("corpo da order soma igual ao total", () => {
+  const p = { numero: 1001, cliente: { nome: "Ana Souza", email: "a@x.com" }, entrega: { nome: "Motoboy" }, freteCent: 1500, totalCent: 17500,
+    itens: [{ t: "Kit", variacao: "", unitCent: 8000, q: 2 }] };
+  const b = L.corpoOrder("abcdefghij12", p, "https://x/pedido");
+  const soma = b.items.reduce((s, i) => s + Math.round(Number(i.unit_price) * 100) * i.quantity, 0);
+  assert.strictEqual(soma, 17500);
+  assert.strictEqual(b.total_amount, "175.00");
+  assert.strictEqual(b.type, "online");
+  assert.strictEqual(b.processing_mode, "manual");
+  assert.strictEqual(b.config.online.auto_return, "approved");
 });
